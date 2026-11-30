@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grabación del proyecto oral: Colores, vidas y culturas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{
+  color-scheme: light;
+  --paper:#F3F5F4; --surface:#FFFFFF; --ink:#1B2427; --muted:#56666B; --line:#D3DADB;
+  --wall:#24434D; --wall-ink:#F3F5F4; --rec:#B8322B; --gold:#9A6B10; --ok:#2F6B4A;
+  --stage:#E4E8E7; --focus:#2F7FA0;
+  --display:"Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --paper:#10181B; --surface:#172226; --ink:#E6EDEE; --muted:#9AABAF; --line:#2B3A3F;
+    --wall:#0B2830; --wall-ink:#E6EDEE; --rec:#EF5D54; --gold:#E2B04A; --ok:#6CC08E;
+    --stage:#0A1113; --focus:#69B7D6;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --paper:#10181B; --surface:#172226; --ink:#E6EDEE; --muted:#9AABAF; --line:#2B3A3F;
+  --wall:#0B2830; --wall-ink:#E6EDEE; --rec:#EF5D54; --gold:#E2B04A; --ok:#6CC08E;
+  --stage:#0A1113; --focus:#69B7D6;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 var(--body)}
+img{max-width:100%}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+header.top{background:var(--wall);color:var(--wall-ink);padding:22px clamp(16px,4vw,48px) 0}
+.title{font-family:var(--display);font-weight:800;font-size:clamp(26px,3.6vw,40px);line-height:1.1;margin:0;letter-spacing:-.01em}
+.subtitle{margin:6px 0 18px;opacity:.85;max-width:64ch}
+ol.steps{list-style:none;display:flex;margin:0;padding:0;overflow-x:auto}
+ol.steps li{flex:1;min-width:130px;padding:10px 12px 12px;border-top:4px solid rgba(255,255,255,.18);font-weight:700;font-size:15px;opacity:.6}
+ol.steps li span{display:block;font-family:var(--display);font-size:13px;font-weight:500;opacity:.9}
+ol.steps li.on{opacity:1;border-top-color:var(--wall-ink)}
+ol.steps li.done{opacity:.85;border-top-color:rgba(255,255,255,.55)}
+
+main{padding:28px clamp(16px,4vw,48px) 48px;max-width:1280px;margin:0 auto}
+section.view{display:none}
+section.view.on{display:block}
+h2{font-family:var(--display);font-weight:700;font-size:24px;margin:0 0 10px;line-height:1.2}
+h3{font-family:var(--display);font-weight:700;font-size:18px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+.muted{color:var(--muted)}
+.small{font-size:15px}
+
+.setup{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px}
+@media (max-width:860px){.setup{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:20px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+@media (max-width:560px){.slots{grid-template-columns:1fr}}
+.slot{display:grid;gap:8px}
+.drop{border:2px dashed var(--line);border-radius:4px;aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;cursor:pointer;background:var(--paper);overflow:hidden;position:relative}
+.drop.over{border-color:var(--focus)}
+.drop.filled{border-style:solid;background:var(--stage);padding:0}
+.drop.filled img{width:100%;height:100%;object-fit:contain}
+.drop strong{font-family:var(--display);font-size:18px}
+.slot input[type=text]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--paper)}
+.linkbtn{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:14px;justify-self:start}
+.pprbox{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.pprbox .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+label.field{display:block;font-weight:700;margin:0 0 14px}
+label.field input,label.field textarea{display:block;width:100%;margin-top:5px;padding:9px 11px;border:1px solid var(--line);border-radius:4px;background:var(--paper);font-weight:400}
+.mode{display:flex;gap:8px;margin:4px 0 16px;flex-wrap:wrap}
+.mode label{flex:1;min-width:140px;border:1px solid var(--line);border-radius:4px;padding:10px 12px;cursor:pointer;background:var(--paper)}
+.mode input{margin-right:6px}
+.mode label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.mode small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:10px 0 4px}
+.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .08s linear}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:4px;border:1px solid var(--ink);background:transparent;cursor:pointer;font-weight:700}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.rec{background:var(--rec);border-color:var(--rec);color:#fff}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.wide{width:100%}
+.btn.small{padding:7px 12px;font-size:15px}
+.msg{padding:10px 12px;border-left:4px solid var(--gold);background:var(--paper);margin:12px 0;font-size:15px}
+.msg.err{border-left-color:var(--rec)}
+details{margin-top:18px}
+summary{cursor:pointer;font-weight:700}
+.agenda{margin:0 0 16px;padding-left:20px}
+.agenda li{margin-bottom:4px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+/* Room */
+.room{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+@media (max-width:900px){.room{grid-template-columns:1fr}}
+.prompt{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:14px 18px;margin:0 0 16px}
+.prompt summary{font-family:var(--display);font-size:17px}
+.prompt p{margin:10px 0 0;font-size:16px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{padding:8px 14px;border:1px solid var(--line);border-radius:4px;background:var(--surface);cursor:pointer;font-weight:700}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:640px){.gallery{grid-template-columns:1fr}}
+.work{margin:0}
+.work .frame{background:var(--stage);border-radius:3px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:zoom-in}
+.work .frame img{max-height:100%;object-fit:contain}
+.work figcaption{margin-top:8px;font-family:var(--display);font-weight:700}
+.work figcaption span{display:block;font-family:var(--body);font-weight:400;color:var(--muted);font-size:15px}
+.pprview{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:10px;max-height:72vh;overflow:auto}
+.pprview img{display:block;margin:0 auto 10px}
+.pprview .empty{padding:30px;text-align:center;color:var(--muted)}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:20;padding:24px;cursor:zoom-out}
+.zoom.on{display:flex}
+.zoom img{max-height:100%;object-fit:contain}
+.placard{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:20px}
+.phase{font-family:var(--display);font-weight:700;font-size:20px;margin:0}
+.clock{font-family:var(--display);font-weight:800;font-size:clamp(64px,8vw,96px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:10px 0 4px}
+.clock.warn{color:var(--rec)}
+.recstate{display:flex;align-items:center;gap:8px;font-weight:700;min-height:26px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--muted)}
+.dot.live{background:var(--rec);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion: reduce){.dot.live{animation:none}}
+.stack > * + *{margin-top:10px}
+
+/* Questions */
+.qa{max-width:720px;margin:0 auto;text-align:center}
+.qa .clock{font-size:clamp(80px,12vw,128px)}
+.qtext{font-family:var(--display);font-size:22px;font-weight:500;line-height:1.35;margin:16px auto;max-width:36ch}
+.qprog{display:flex;justify-content:center;gap:8px;margin:18px 0}
+.qprog i{width:44px;height:6px;border-radius:3px;background:var(--line)}
+.qprog i.on{background:var(--ink)}
+.qprog i.done{background:var(--ok)}
+
+/* Results */
+.results{display:grid;gap:16px}
+.result{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:18px;display:grid;gap:10px}
+.result audio{width:100%}
+.result .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.final-actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="title">Colores, vidas y culturas: grabación del proyecto oral</h1>
+  <p class="subtitle">Simulacro del día del examen AP. Subes tus dos obras y tu PPR, preparas, presentas y respondes cuatro preguntas. Solo se graba tu voz, como en Bluebook. <strong>Entrega: jueves 3 de diciembre.</strong></p>
+  <ol class="steps" id="steps">
+    <li data-s="setup"><span>Paso 1</span>Subir obras y PPR</li>
+    <li data-s="prep"><span>Paso 2</span>Preparación</li>
+    <li data-s="present"><span>Paso 3</span>Presentación</li>
+    <li data-s="qa"><span>Paso 4</span>Preguntas</li>
+    <li data-s="done"><span>Paso 5</span>Entregar</li>
+  </ol>
+</header>
+
+<main>
+  <!-- SETUP -->
+  <section class="view on" id="v-setup">
+    <div class="setup">
+      <div class="panel">
+        <h2>Tus dos obras</h2>
+        <p class="muted">Sube una imagen de cada obra que vas a describir y escribe su título y año. Las verás mientras preparas y mientras presentas.</p>
+        <div class="slots" id="slots"></div>
+
+        <div class="pprbox">
+          <h3>Tu PPR</h3>
+          <p class="muted small">Sube tu PPR en PDF o como foto. Podrás consultarlo, como en el examen, pero no leerlo palabra por palabra.</p>
+          <div class="row">
+            <button class="btn small" id="pprBtn">Subir PPR</button>
+            <span class="muted small" id="pprName">Ningún archivo</span>
+            <input type="file" id="pprFile" accept="application/pdf,image/*" hidden>
+          </div>
+          <div id="pprMsg"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Antes de empezar</h2>
+        <label class="field">Tu nombre<input id="name" autocomplete="name" placeholder="Nombre y apellido"></label>
+        <label class="field">Tu artista<input id="artist" placeholder="Por ejemplo: Joaquín Sorolla"></label>
+
+        <h3>Modo</h3>
+        <div class="mode">
+          <label><input type="radio" name="mode" value="exam" checked>Examen<small>Sin repetir. Las preguntas solo se escuchan.</small></label>
+          <label><input type="radio" name="mode" value="practice">Práctica<small>Puedes saltar la preparación y ver las preguntas escritas.</small></label>
+        </div>
+
+        <h3>Micrófono</h3>
+        <p class="muted small">Habla un poco: la barra debe moverse.</p>
+        <button class="btn wide" id="micBtn">Probar micrófono</button>
+        <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+        <div id="micMsg"></div>
+
+        <h3 style="margin-top:18px">Así será la grabación</h3>
+        <ol class="agenda" id="agenda"></ol>
+
+        <button class="btn primary wide" id="startBtn" disabled>Empezar el simulacro</button>
+        <p class="muted" id="startHint" style="font-size:14px;margin-top:8px"></p>
+
+        <details>
+          <summary>Ajustes de la profesora</summary>
+          <div class="row3" style="margin-top:12px">
+            <label class="field">Preparación (s)<input type="number" id="tPrep" min="0" value="180"></label>
+            <label class="field">Presentación (s)<input type="number" id="tPres" min="30" value="180"></label>
+            <label class="field">Respuesta (s)<input type="number" id="tAns" min="10" value="40"></label>
+          </div>
+          <label class="field">Tema de la presentación
+            <textarea id="promptText" rows="6"></textarea>
+          </label>
+          <label class="field">Preguntas posibles (una por línea; se eligen 4 al azar)
+            <textarea id="questions" rows="9"></textarea>
+          </label>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROOM: prep + present -->
+  <section class="view" id="v-room">
+    <div class="room">
+      <div>
+        <details class="prompt" id="promptBox" open>
+          <summary>Tema de la presentación</summary>
+          <p id="promptShow"></p>
+        </details>
+        <div class="tabs" role="tablist">
+          <button role="tab" id="tabWorks" aria-selected="true">Obras</button>
+          <button role="tab" id="tabPpr" aria-selected="false">PPR</button>
+        </div>
+        <div id="paneWorks" class="gallery"></div>
+        <div id="panePpr" class="pprview" hidden></div>
+      </div>
+      <aside class="placard stack" aria-live="polite">
+        <p class="phase" id="phase">Preparación</p>
+        <div class="clock" id="clock" role="timer">3:00</div>
+        <div class="recstate"><span class="dot" id="recDot"></span><span id="recLabel">Sin grabar</span></div>
+        <p class="muted small" id="phaseHelp"></p>
+        <button class="btn primary wide" id="roomAction"></button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- QUESTIONS -->
+  <section class="view" id="v-qa">
+    <div class="qa" aria-live="polite">
+      <div class="qprog" id="qprog"></div>
+      <p class="phase" id="qPhase">Introducción</p>
+      <div class="clock" id="qClock" role="timer">0:40</div>
+      <div class="recstate" style="justify-content:center"><span class="dot" id="qDot"></span><span id="qLabel">Escucha</span></div>
+      <p class="qtext" id="qText"></p>
+      <p class="muted" id="qHelp"></p>
+      <button class="btn" id="qEnd" hidden>Terminar respuesta</button>
+    </div>
+  </section>
+
+  <!-- DONE -->
+  <section class="view" id="v-done">
+    <h2>Grabación terminada</h2>
+    <p>Escucha tus grabaciones, descárgalas y súbelas a Canvas. Si cierras esta página sin descargarlas, se pierden.</p>
+    <div class="final-actions">
+      <button class="btn primary" id="dlAll">Descargar todo</button>
+      <button class="btn" id="restart" hidden>Repetir el simulacro</button>
+    </div>
+    <div id="dlMsg"></div>
+    <div class="results" id="results"></div>
+  </section>
+</main>
+
+<div class="zoom" id="zoom" role="dialog" aria-label="Obra ampliada"><img id="zoomImg" alt=""></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  const DEFAULT_PROMPT = "En el mundo hispanohablante hay artistas cuya obra cuenta la historia de su vida y refleja la cultura, la historia y los valores de su país. Imagina que un museo de arte de tu comunidad abre una nueva sala dedicada al arte hispanohablante y te invita a presentar a un artista ante los visitantes. Habla de su vida y su obra, describe en detalle dos de sus obras, explica qué nos cuenta su arte sobre su vida y sobre la cultura de su país, y di por qué su legado sigue siendo importante hoy. Incluye al menos tres factores culturales; al menos uno debe ser una perspectiva.";
+  const DEFAULT_QUESTIONS = [
+    "De las dos obras que presentó, ¿cuál cuenta más sobre la vida del artista? Explique por qué.",
+    "¿Qué detalle visual de una de sus obras, un color, un símbolo o un personaje, representa mejor la cultura del país del artista?",
+    "¿Cómo influyeron la infancia o la formación del artista en las obras que usted describió?",
+    "¿Qué técnica o material usó el artista en una de sus obras y por qué cree que lo eligió?",
+    "¿Para quién creó el artista estas obras y dónde se podían ver? ¿Cómo cambia eso su mensaje?",
+    "¿Qué momento histórico vivió el artista y cómo se nota en su arte?",
+    "¿Qué valores de su sociedad defiende o critica el artista en su obra? Dé un ejemplo.",
+    "Si pudiera añadir una tercera obra a su presentación en el museo, ¿cuál escogería y qué aportaría?",
+    "¿Qué fuente le ayudó más a entender el significado de las obras que describió y por qué?",
+    "¿Por qué cree que el legado de este artista sigue siendo importante?"
+  ];
+  const INTRO = "Buenas tardes. Soy la directora del museo y su presentación me pareció muy interesante. Me gustaría hacerle algunas preguntas sobre su investigación.";
+
+  const state = {
+    works: [null, null], ppr: [], mic: null, audioCtx: null,
+    mode: "exam", results: [], downloaded: false, questionsAsked: []
+  };
+
+  // ---------- Downloads ----------
+  let downloadsNS = null;
+  if (window.claude && typeof window.claude.use === "function") {
+    window.claude.use("downloads").then((d) => { downloadsNS = d; }).catch(() => {});
+  }
+  async function saveFile(filename, blob) {
+    if (downloadsNS) {
+      try { await downloadsNS.save({ filename, data: blob }); return true; }
+      catch (e) {
+        if (e && e.code === "declined") return false;
+        if (e && e.code === "rate_limited") { showMsg($("dlMsg"), "Espera un momento y vuelve a intentar la descarga."); return false; }
+        if (!(e && (e.code === "unavailable" || e.code === "not_granted"))) {
+          showMsg($("dlMsg"), "No se pudo descargar " + filename + ". Inténtalo otra vez.", true); return false;
+        }
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    return true;
+  }
+  function showMsg(el, text, isErr) {
+    el.innerHTML = "";
+    if (!text) return;
+    const d = document.createElement("div");
+    d.className = "msg" + (isErr ? " err" : "");
+    d.textContent = text; el.appendChild(d);
+  }
+
+  // ---------- Steps ----------
+  const ORDER = ["setup", "prep", "present", "qa", "done"];
+  function setStep(s) {
+    const i = ORDER.indexOf(s);
+    document.querySelectorAll("#steps li").forEach((li) => {
+      const j = ORDER.indexOf(li.dataset.s);
+      li.classList.toggle("on", j === i);
+      li.classList.toggle("done", j < i);
+      if (j === i) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    });
+    const view = s === "prep" || s === "present" ? "room" : s;
+    document.querySelectorAll("section.view").forEach((v) => v.classList.toggle("on", v.id === "v-" + view));
+    window.scrollTo({ top: 0 });
+  }
+
+  // ---------- Settings ----------
+  $("questions").value = DEFAULT_QUESTIONS.join("\n");
+  $("promptText").value = DEFAULT_PROMPT;
+  const secs = (id, d) => { const v = parseInt($(id).value, 10); return Number.isFinite(v) && v >= 0 ? v : d; };
+  function fmtClock(remaining) {
+    const t = Math.max(0, Math.ceil(remaining));
+    return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
+  }
+  function renderAgenda() {
+    const p = secs("tPrep", 180), pr = secs("tPres", 180), a = secs("tAns", 40);
+    $("agenda").innerHTML = "";
+    [
+      fmtClock(p) + " min de preparación con tus obras y tu PPR (no se graba).",
+      fmtClock(pr) + " min de presentación: se graba tu voz mientras ves tus obras.",
+      "4 preguntas sorpresa: cada una se escucha dos veces y tienes " + a + " segundos para responder."
+    ].forEach((t) => { const li = document.createElement("li"); li.textContent = t; $("agenda").appendChild(li); });
+  }
+  ["tPrep", "tPres", "tAns"].forEach((id) => $(id).addEventListener("input", renderAgenda));
+  renderAgenda();
+
+  // ---------- Work slots ----------
+  function loadImg(src) {
+    return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+  }
+  function buildSlots() {
+    const box = $("slots"); box.innerHTML = "";
+    [0, 1].forEach((i) => {
+      const w = state.works[i];
+      const slot = document.createElement("div"); slot.className = "slot";
+      const h = document.createElement("h3"); h.textContent = "Obra " + (i + 1); h.style.margin = "0";
+      const drop = document.createElement("div");
+      drop.className = "drop" + (w ? " filled" : "");
+      drop.tabIndex = 0; drop.setAttribute("role", "button");
+      drop.setAttribute("aria-label", w ? "Cambiar la imagen de la obra " + (i + 1) : "Subir la imagen de la obra " + (i + 1));
+      if (w) { const img = document.createElement("img"); img.src = w.src; img.alt = "Obra " + (i + 1); drop.appendChild(img); }
+      else { drop.innerHTML = "<strong>Subir imagen</strong><span class='muted small'>Arrastra aquí o haz clic (JPG, PNG)</span>"; }
+      const input = document.createElement("input"); input.type = "file"; input.accept = "image/*"; input.hidden = true;
+      drop.onclick = () => input.click();
+      drop.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } };
+      drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+      drop.ondragleave = () => drop.classList.remove("over");
+      drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) setWork(i, e.dataTransfer.files[0]); };
+      input.onchange = () => { if (input.files[0]) setWork(i, input.files[0]); };
+      const title = document.createElement("input"); title.type = "text"; title.placeholder = "Título de la obra";
+      title.value = w ? w.title : ""; title.setAttribute("aria-label", "Título de la obra " + (i + 1));
+      title.oninput = () => { if (state.works[i]) state.works[i].title = title.value; checkReady(); };
+      const year = document.createElement("input"); year.type = "text"; year.placeholder = "Año";
+      year.value = w ? w.year : ""; year.setAttribute("aria-label", "Año de la obra " + (i + 1));
+      year.oninput = () => { if (state.works[i]) state.works[i].year = year.value; };
+      slot.append(h, drop, input);
+      if (w) {
+        slot.append(title, year);
+        const rm = document.createElement("button"); rm.className = "linkbtn"; rm.textContent = "Quitar imagen";
+        rm.onclick = () => { state.works[i] = null; buildSlots(); checkReady(); };
+        slot.append(rm);
+      }
+      box.appendChild(slot);
+    });
+  }
+  async function setWork(i, file) {
+    if (!file.type.startsWith("image/")) { alert("Sube una imagen (JPG o PNG) de la obra."); return; }
+    const prev = state.works[i];
+    const src = URL.createObjectURL(file);
+    try { await loadImg(src); } catch (e) { alert("No se pudo abrir esa imagen."); return; }
+    state.works[i] = { src, title: prev ? prev.title : "", year: prev ? prev.year : "" };
+    buildSlots(); checkReady();
+  }
+  buildSlots();
+
+  // ---------- PPR ----------
+  $("pprBtn").onclick = () => $("pprFile").click();
+  $("pprFile").onchange = async () => {
+    const f = $("pprFile").files[0]; $("pprFile").value = "";
+    if (!f) return;
+    showMsg($("pprMsg"), "");
+    try {
+      if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) state.ppr = await pdfToImages(f);
+      else if (f.type.startsWith("image/")) state.ppr = [URL.createObjectURL(f)];
+      else throw new Error("tipo");
+      $("pprName").textContent = f.name;
+    } catch (e) {
+      showMsg($("pprMsg"), "No se pudo abrir el PPR. Súbelo como PDF o como foto (JPG o PNG).", true);
+    }
+  };
+  async function pdfToImages(file) {
+    if (!window.pdfjsLib) throw new Error("pdfjs");
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+    const out = [];
+    for (let p = 1; p <= Math.min(pdf.numPages, 3); p++) {
+      const page = await pdf.getPage(p);
+      const base = page.getViewport({ scale: 1 });
+      const viewport = page.getViewport({ scale: 1400 / base.width });
+      const c = document.createElement("canvas");
+      c.width = Math.round(viewport.width); c.height = Math.round(viewport.height);
+      await page.render({ canvasContext: c.getContext("2d"), viewport }).promise;
+      const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.9));
+      out.push(URL.createObjectURL(blob));
+    }
+    return out;
+  }
+
+  // ---------- Microphone ----------
+  let meterRaf = null;
+  $("micBtn").addEventListener("click", async () => {
+    showMsg($("micMsg"), "");
+    if (!navigator.mediaDevices || !window.MediaRecorder) {
+      showMsg($("micMsg"), "Este navegador no puede grabar. Actualiza tu iPad o usa Safari o Chrome.", true); return;
+    }
+    try {
+      if (!state.mic) state.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      if (!state.audioCtx) state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      await state.audioCtx.resume();
+      const src = state.audioCtx.createMediaStreamSource(state.mic);
+      const analyser = state.audioCtx.createAnalyser(); analyser.fftSize = 512;
+      src.connect(analyser);
+      const data = new Uint8Array(analyser.fftSize);
+      cancelAnimationFrame(meterRaf);
+      const loop = () => {
+        analyser.getByteTimeDomainData(data);
+        let peak = 0; for (const v of data) peak = Math.max(peak, Math.abs(v - 128));
+        $("meter").style.width = Math.min(100, peak * 1.6) + "%";
+        meterRaf = requestAnimationFrame(loop);
+      };
+      loop();
+      $("micBtn").textContent = "Micrófono listo";
+      checkReady();
+    } catch (e) {
+      showMsg($("micMsg"), "No hay acceso al micrófono. Toca “Permitir” cuando el navegador lo pida. En el iPad: Configuración › Safari › Micrófono › Permitir. Si sigue sin funcionar, abre esta herramienta en su propia pestaña.", true);
+    }
+  });
+
+  function checkReady() {
+    const missing = [];
+    if (!state.works[0] || !state.works[1]) missing.push("las dos obras");
+    else if (!state.works[0].title.trim() || !state.works[1].title.trim()) missing.push("los títulos de las obras");
+    if (!$("name").value.trim()) missing.push("tu nombre");
+    if (!$("artist").value.trim()) missing.push("tu artista");
+    if (!state.mic) missing.push("probar el micrófono");
+    $("startBtn").disabled = missing.length > 0;
+    $("startHint").textContent = missing.length ? "Falta: " + missing.join(", ") + "." : "Todo listo. Al empezar, corre el tiempo de preparación.";
+  }
+  ["name", "artist"].forEach((id) => $(id).addEventListener("input", checkReady));
+  checkReady();
+
+  // ---------- Room ----------
+  function renderRoom() {
+    $("promptShow").textContent = $("promptText").value.trim() || DEFAULT_PROMPT;
+    const g = $("paneWorks"); g.innerHTML = "";
+    state.works.forEach((w, i) => {
+      const fig = document.createElement("figure"); fig.className = "work";
+      const fr = document.createElement("div"); fr.className = "frame"; fr.tabIndex = 0;
+      fr.setAttribute("role", "button"); fr.setAttribute("aria-label", "Ampliar la obra " + (i + 1));
+      const img = document.createElement("img"); img.src = w.src; img.alt = w.title || "Obra " + (i + 1);
+      fr.appendChild(img);
+      fr.onclick = () => openZoom(w.src, img.alt);
+      fr.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openZoom(w.src, img.alt); } };
+      const cap = document.createElement("figcaption");
+      cap.textContent = w.title || "Obra " + (i + 1);
+      const sp = document.createElement("span"); sp.textContent = w.year ? w.year : ""; cap.appendChild(sp);
+      fig.append(fr, cap); g.appendChild(fig);
+    });
+    const p = $("panePpr"); p.innerHTML = "";
+    if (!state.ppr.length) { const d = document.createElement("div"); d.className = "empty"; d.textContent = "No subiste un PPR."; p.appendChild(d); }
+    state.ppr.forEach((src, i) => { const img = document.createElement("img"); img.src = src; img.alt = "PPR, página " + (i + 1); p.appendChild(img); });
+    selectTab("works");
+  }
+  function selectTab(t) {
+    $("tabWorks").setAttribute("aria-selected", t === "works");
+    $("tabPpr").setAttribute("aria-selected", t === "ppr");
+    $("paneWorks").hidden = t !== "works";
+    $("panePpr").hidden = t !== "ppr";
+  }
+  $("tabWorks").onclick = () => selectTab("works");
+  $("tabPpr").onclick = () => selectTab("ppr");
+  function openZoom(src, alt) { $("zoomImg").src = src; $("zoomImg").alt = alt; $("zoom").classList.add("on"); }
+  $("zoom").onclick = () => $("zoom").classList.remove("on");
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("zoom").classList.remove("on"); });
+
+  // ---------- Helpers ----------
+  function timer(seconds, el) {
+    let stopFn;
+    const p = new Promise((resolve) => {
+      const end = Date.now() + seconds * 1000;
+      const tick = () => {
+        const rem = (end - Date.now()) / 1000;
+        el.textContent = fmtClock(rem);
+        el.classList.toggle("warn", rem <= 15);
+        if (rem <= 0) { clearInterval(iv); resolve("time"); }
+      };
+      const iv = setInterval(tick, 200); tick();
+      stopFn = () => { clearInterval(iv); resolve("stopped"); };
+    });
+    p.stop = () => stopFn && stopFn();
+    return p;
+  }
+  function beep(freq = 880, dur = 0.22) {
+    try {
+      const ctx = state.audioCtx; if (!ctx) return;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = freq; g.gain.value = 0.15;
+      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur);
+    } catch (e) {}
+  }
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  function pickMime(list) {
+    for (const m of list) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {} }
+    return "";
+  }
+  const AUDIO_MIMES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
+  const extOf = (mime) => (mime.includes("mp4") ? "mp4" : "webm");
+  function startRecorder(stream, mime) {
+    const chunks = [];
+    const r = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    r.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    const done = new Promise((res) => { r.onstop = () => res(new Blob(chunks, { type: r.mimeType || mime })); });
+    r.start(1000);
+    return { stop: () => { if (r.state !== "inactive") r.stop(); return done; }, mime: r.mimeType || mime };
+  }
+  const slug = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "estudiante";
+
+  // ---------- Flow ----------
+  let currentTimer = null;
+  $("roomAction").addEventListener("click", () => { if (currentTimer) currentTimer.stop(); });
+
+  $("startBtn").addEventListener("click", async () => {
+    state.mode = document.querySelector('input[name="mode"]:checked').value;
+    state.results = []; state.downloaded = false;
+    if (state.audioCtx) await state.audioCtx.resume();
+    renderRoom();
+    await runPrep();
+    await runPresentation();
+    await runQuestions();
+    showResults();
+  });
+
+  async function runPrep() {
+    setStep("prep");
+    $("promptBox").open = true;
+    $("phase").textContent = "Preparación";
+    $("phaseHelp").textContent = "Lee el tema, mira tus obras y repasa tu PPR. Todavía no se graba nada. La grabación empieza sola cuando termine el tiempo.";
+    $("recDot").classList.remove("live"); $("recLabel").textContent = "Sin grabar";
+    $("roomAction").hidden = state.mode !== "practice";
+    $("roomAction").className = "btn primary wide";
+    $("roomAction").textContent = "Empezar la presentación ahora";
+    currentTimer = timer(secs("tPrep", 180), $("clock"));
+    await currentTimer;
+  }
+
+  async function runPresentation() {
+    setStep("present");
+    $("promptBox").open = false;
+    $("phase").textContent = "Presentación";
+    $("phaseHelp").textContent = "Habla con tus propias palabras. Describe tus dos obras en detalle. Puedes consultar tu PPR, pero no leerlo.";
+    $("roomAction").hidden = false;
+    $("roomAction").className = "btn rec wide";
+    $("roomAction").textContent = "Terminar la presentación";
+    beep(988);
+    const rec = startRecorder(state.mic, pickMime(AUDIO_MIMES));
+    const start = Date.now();
+    $("recDot").classList.add("live"); $("recLabel").textContent = "Grabando";
+    currentTimer = timer(secs("tPres", 180), $("clock"));
+    await currentTimer;
+    const blob = await rec.stop();
+    const dur = (Date.now() - start) / 1000;
+    $("recDot").classList.remove("live"); $("recLabel").textContent = "Grabación guardada";
+    state.results.push({ title: "Presentación", sub: "Duración: " + fmtClock(dur) + " min", blob, ext: extOf(rec.mime), file: "presentacion" });
+    beep(660);
+  }
+
+  // Speech synthesis
+  let voice = null;
+  function chooseVoice() {
+    if (!("speechSynthesis" in window)) return;
+    const vs = speechSynthesis.getVoices().filter((v) => /^es/i.test(v.lang));
+    voice = vs.find((v) => /es-(MX|US|419)/i.test(v.lang)) || vs.find((v) => /es-ES/i.test(v.lang)) || vs[0] || null;
+  }
+  if ("speechSynthesis" in window) { chooseVoice(); speechSynthesis.onvoiceschanged = chooseVoice; }
+  function speak(text) {
+    return new Promise((resolve) => {
+      if (!("speechSynthesis" in window) || !voice) { resolve(false); return; }
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = voice; u.lang = voice.lang; u.rate = 0.92;
+      const safety = setTimeout(() => resolve(true), text.length * 110 + 4000);
+      u.onend = () => { clearTimeout(safety); resolve(true); };
+      u.onerror = () => { clearTimeout(safety); resolve(false); };
+      speechSynthesis.speak(u);
+    });
+  }
+
+  async function runQuestions() {
+    setStep("qa");
+    const pool = $("questions").value.split("\n").map((s) => s.trim()).filter(Boolean);
+    const qs = [...pool].sort(() => Math.random() - 0.5).slice(0, 4);
+    state.questionsAsked = qs;
+    const practice = state.mode === "practice";
+    const prog = $("qprog"); prog.innerHTML = "";
+    qs.forEach(() => prog.appendChild(document.createElement("i")));
+    const bars = [...prog.children];
+    const ansSecs = secs("tAns", 40);
+    const aMime = pickMime(AUDIO_MIMES);
+
+    $("qPhase").textContent = "Introducción";
+    $("qClock").textContent = fmtClock(ansSecs); $("qClock").classList.remove("warn");
+    $("qLabel").textContent = "Escucha"; $("qDot").classList.remove("live");
+    $("qText").textContent = practice ? INTRO : "";
+    $("qHelp").textContent = ""; $("qEnd").hidden = true;
+    const spoke = await speak(INTRO);
+    if (!spoke) {
+      $("qText").textContent = INTRO;
+      $("qHelp").textContent = "La voz no está disponible en este navegador, así que las preguntas aparecerán escritas.";
+      await wait(5000);
+    }
+    await wait(600);
+
+    for (let i = 0; i < qs.length; i++) {
+      bars.forEach((b, j) => { b.className = j < i ? "done" : j === i ? "on" : ""; });
+      $("qPhase").textContent = "Pregunta " + (i + 1) + " de " + qs.length;
+      $("qLabel").textContent = "Escucha la pregunta"; $("qDot").classList.remove("live");
+      $("qClock").textContent = fmtClock(ansSecs); $("qClock").classList.remove("warn");
+      $("qEnd").hidden = true;
+      const showText = practice || !spoke;
+      $("qText").textContent = showText ? qs[i] : "";
+      $("qHelp").textContent = showText ? "" : "La pregunta se escucha dos veces.";
+      if (spoke) {
+        await speak(qs[i]); await wait(1500);
+        $("qLabel").textContent = "Otra vez";
+        await speak(qs[i]);
+      } else {
+        await wait(Math.min(14000, 4000 + qs[i].length * 70));
+      }
+      await wait(400);
+      beep(988);
+      const rec = startRecorder(state.mic, aMime);
+      $("qLabel").textContent = "Grabando tu respuesta"; $("qDot").classList.add("live");
+      $("qHelp").textContent = "Responde de forma completa: respuesta directa, un ejemplo de tu investigación y por qué es importante.";
+      $("qEnd").hidden = !practice;
+      currentTimer = timer(ansSecs, $("qClock"));
+      $("qEnd").onclick = () => currentTimer.stop();
+      await currentTimer;
+      const blob = await rec.stop();
+      beep(660);
+      $("qDot").classList.remove("live");
+      state.results.push({ title: "Respuesta " + (i + 1), sub: qs[i], blob, ext: extOf(rec.mime), file: "respuesta" + (i + 1) });
+      await wait(1200);
+    }
+    bars.forEach((b) => (b.className = "done"));
+  }
+
+  function summaryText() {
+    const w = state.works;
+    return [
+      "Proyecto oral: Colores, vidas y culturas",
+      "Estudiante: " + $("name").value.trim(),
+      "Artista: " + $("artist").value.trim(),
+      "Fecha: " + new Date().toLocaleString("es"),
+      "Modo: " + (state.mode === "exam" ? "Examen" : "Práctica"),
+      "",
+      "Obras presentadas:",
+      "  1. " + w[0].title + (w[0].year ? " (" + w[0].year + ")" : ""),
+      "  2. " + w[1].title + (w[1].year ? " (" + w[1].year + ")" : ""),
+      "",
+      "Preguntas:",
+      ...state.questionsAsked.map((q, i) => "  " + (i + 1) + ". " + q)
+    ].join("\n");
+  }
+
+  function showResults() {
+    setStep("done");
+    const base = slug($("name").value.trim()) + "_" + slug($("artist").value.trim());
+    const box = $("results"); box.innerHTML = "";
+    state.results.forEach((r) => {
+      r.filename = base + "_" + r.file + "." + r.ext;
+      const card = document.createElement("div"); card.className = "result";
+      const head = document.createElement("div"); head.className = "head";
+      const h = document.createElement("h3"); h.textContent = r.title; h.style.margin = "0";
+      const b = document.createElement("button"); b.className = "btn"; b.textContent = "Descargar";
+      b.onclick = () => saveFile(r.filename, r.blob);
+      head.append(h, b);
+      const sub = document.createElement("p"); sub.className = "muted"; sub.textContent = r.sub; sub.style.margin = "0";
+      const media = document.createElement("audio");
+      media.controls = true; media.src = URL.createObjectURL(r.blob);
+      card.append(head, sub, media); box.appendChild(card);
+    });
+    $("restart").hidden = state.mode !== "practice";
+  }
+  $("dlAll").addEventListener("click", async () => {
+    showMsg($("dlMsg"), "");
+    const base = slug($("name").value.trim()) + "_" + slug($("artist").value.trim());
+    for (const r of state.results) { await saveFile(r.filename, r.blob); await wait(500); }
+    await saveFile(base + "_resumen.txt", new Blob([summaryText()], { type: "text/plain" }));
+    state.downloaded = true;
+    showMsg($("dlMsg"), "Listo. Busca los archivos en tus descargas (en el iPad: app Archivos) y súbelos a Canvas.");
+  });
+  $("restart").addEventListener("click", () => { setStep("setup"); checkReady(); });
+
+  window.addEventListener("beforeunload", (e) => {
+    if (state.results.length && !state.downloaded) { e.preventDefault(); e.returnValue = ""; }
+  });
+
+  setStep("setup");
+})();
+</script>
+</body>
+</html>
